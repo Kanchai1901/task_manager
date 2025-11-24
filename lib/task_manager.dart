@@ -1,5 +1,6 @@
 // lib/task_manager.dart
 import 'task.dart';
+import 'result.dart';
 
 class TaskManager {
   final List<Task> _tasks = [];
@@ -67,6 +68,42 @@ class TaskManager {
     }
 
     return counts;
+  }
+
+  // Safe variants returning Result<T> instead of throwing
+  Result<Task> addTaskSafe(Task task) {
+    try {
+      if (_tasks.any((t) => t.id == task.id)) {
+        return Failure('Task with ID "${task.id}" already exists');
+      }
+      if (task.title.trim().isEmpty) {
+        return Failure('Task title cannot be empty');
+      }
+      _tasks.add(task);
+      return Success(task);
+    } catch (e) {
+      return Failure('Failed to add task: $e');
+    }
+  }
+
+  Result<String> removeTaskSafe(String id) {
+    try {
+      final index = _tasks.indexWhere((t) => t.id == id);
+      if (index == -1) return Failure('Task with ID "$id" not found');
+      _tasks.removeAt(index);
+      return Success('Task removed successfully');
+    } catch (e) {
+      return Failure('Failed to remove task: $e');
+    }
+  }
+
+  Result<Task> findTaskSafe(String id) {
+    final task = _tasks.firstWhere(
+      (t) => t.id == id,
+      orElse: () => Task(id: '', title: ''),
+    );
+    if (task.id == '') return Failure('Task with ID "$id" not found');
+    return Success(task);
   }
 }
 
